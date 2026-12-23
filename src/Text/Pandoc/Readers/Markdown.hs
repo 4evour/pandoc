@@ -189,11 +189,10 @@ spnl' = try $ do
                               <*> (many spaceChar <* notFollowedBy (char '\n'))
   return $ T.pack $ xs ++ ys
 
-indentSpaces :: PandocMonad m => MarkdownParser m Text
-indentSpaces = try $ do
+indentSpaces :: PandocMonad m => MarkdownParser m ()
+indentSpaces = do
   tabStop <- getOption readerTabStop
-  countChar tabStop (char ' ') <|>
-    textStr "\t" <?> "indentation"
+  gobbleSpaces tabStop <?> "indentation"
 
 nonindentSpaces :: PandocMonad m => MarkdownParser m Text
 nonindentSpaces = do
@@ -2131,19 +2130,8 @@ bareURL = do
   guardEnabled Ext_autolink_bare_uris
   getState >>= guard . stateAllowLinks
   -- Fast rejection: a bare URI must contain ':' (after the scheme) and
-  -- an email address '@', in both cases before any whitespace, since
-  -- neither can contain whitespace.  So if the whitespace-delimited
-  -- token ahead contains neither ':' nor '@', both parsers must fail.
-  -- (If the token extends beyond the current input chunk, we skip the
-  -- check and just try the parsers.)
-  inp <- getInput
-  case unSources inp of
-    (_,t):_ ->
-      case T.find (\c -> isSpace c || c == ':' || c == '@') t of
-        Just ':' -> return ()
-        Just '@' -> return ()
-        _ -> mzero
-    [] -> return ()
+  -- an email address '@', in both cases before any whitespace.
+  nextWordContains (\c -> c == ':' || c == '@')
   try $ do
     (cls, (orig, src)) <- (("uri",) <$> uri) <|> (("email",) <$> emailAddress)
     notFollowedBy $ try $ spaces >> htmlTag (~== TagClose ("a" :: Text))
