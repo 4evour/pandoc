@@ -35,7 +35,7 @@ extra-deps:
   commit: f0c4dc9bc890178ed2dbab31bce372927b378062
 - citeproc-0.14.3
 - git: https://github.com/jgm/texmath.git
-  commit: 31679c0c3a0f32c927f453a3ec64583722103147
+  commit: e7f6f42aacbb85dc7d0223662aed30500b435c86
 - doctemplates-0.12
 - doclayout-0.6.1
 - commonmark-0.4
